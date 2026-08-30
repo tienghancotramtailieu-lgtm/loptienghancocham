@@ -13,53 +13,37 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-let authMode = 'login'; // 'login' | 'signup'
-
-function setAuthMode(mode){
-  authMode = mode;
-  document.getElementById('authTabLogin').classList.toggle('active', mode==='login');
-  document.getElementById('authTabSignup').classList.toggle('active', mode==='signup');
-  document.getElementById('authPassword2').style.display = mode==='signup' ? 'block' : 'none';
-  document.getElementById('authSubmitBtn').textContent = mode==='login' ? 'Đăng nhập' : 'Đăng ký';
-  document.getElementById('authForgotBtn').style.display = mode==='login' ? 'block' : 'none';
-  document.getElementById('authError').textContent = '';
-}
-window.setAuthMode = setAuthMode;
+let authMode = 'login'; // chỉ còn đăng nhập — đăng ký đã tắt, tài khoản do giáo viên tạo qua Firebase Console
 
 function showAuthError(err){
   const box = document.getElementById('authError');
   const map = {
     'auth/invalid-email': 'Email không hợp lệ.',
     'auth/missing-password': 'Vui lòng nhập mật khẩu.',
-    'auth/user-not-found': 'Tài khoản không tồn tại. Bạn có thể bấm "Đăng ký" để tạo tài khoản mới.',
+    'auth/user-not-found': 'Tài khoản không tồn tại. Liên hệ giáo viên để được cấp tài khoản.',
     'auth/wrong-password': 'Sai mật khẩu.',
     'auth/invalid-credential': 'Email hoặc mật khẩu không đúng.',
-    'auth/email-already-in-use': 'Email này đã có tài khoản. Hãy bấm "Đăng nhập".',
-    'auth/weak-password': 'Mật khẩu quá ngắn — cần ít nhất 6 ký tự.',
+    'auth/user-disabled': 'Tài khoản này đã bị khoá. Liên hệ giáo viên.',
     'auth/network-request-failed': 'Lỗi kết nối mạng. Kiểm tra internet rồi thử lại.',
     'auth/too-many-requests': 'Bạn thử sai quá nhiều lần. Vui lòng chờ một chút rồi thử lại.'
   };
+  box.style.color = '';
   box.textContent = (err && map[err.code]) || (err && err.message) || 'Có lỗi xảy ra, vui lòng thử lại.';
 }
 
 function submitAuth(){
   const email = document.getElementById('authEmail').value.trim();
   const pw = document.getElementById('authPassword').value;
-  const pw2 = document.getElementById('authPassword2').value;
   const errBox = document.getElementById('authError');
   errBox.textContent = '';
   if(!email || !pw){ errBox.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.'; return; }
   const btn = document.getElementById('authSubmitBtn');
   btn.disabled = true; btn.textContent = 'Đang xử lý...';
-  const reset = function(){ btn.disabled = false; setAuthMode(authMode); };
-  if(authMode === 'signup'){
-    if(pw !== pw2){ errBox.textContent = 'Mật khẩu nhập lại không khớp.'; reset(); return; }
-    auth.createUserWithEmailAndPassword(email, pw)
-      .catch(function(err){ showAuthError(err); reset(); });
-  } else {
-    auth.signInWithEmailAndPassword(email, pw)
-      .catch(function(err){ showAuthError(err); reset(); });
-  }
+  auth.signInWithEmailAndPassword(email, pw)
+    .catch(function(err){
+      showAuthError(err);
+      btn.disabled = false; btn.textContent = 'Đăng nhập';
+    });
 }
 window.submitAuth = submitAuth;
 
@@ -114,7 +98,6 @@ auth.onAuthStateChanged(function(user){
     authScreen.style.display = 'flex';
     document.getElementById('authEmail').value = '';
     document.getElementById('authPassword').value = '';
-    document.getElementById('authPassword2').value = '';
     document.getElementById('authError').textContent = '';
   }
 });

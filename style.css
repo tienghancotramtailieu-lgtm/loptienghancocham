@@ -363,6 +363,7 @@ canvas{border:1.5px solid var(--cream-3);border-radius:10px;background:#fff;touc
 .auth-submit:hover{background:var(--coral-dark);}
 .auth-submit:disabled{opacity:.6;cursor:default;}
 .auth-forgot{background:none;border:none;color:var(--ink-soft);font-size:12.5px;cursor:pointer;text-decoration:underline;}
+.auth-note{margin-top:16px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;padding-top:14px;border-top:1px solid var(--cream-3);}
 .user-badge{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--cream-2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;}
 .user-badge #userEmail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft);}
 .user-logout{border:none;background:none;color:var(--coral-dark);font-size:11.5px;font-weight:700;cursor:pointer;flex:0 0 auto;}
