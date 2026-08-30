@@ -24,12 +24,19 @@ function totalSubmodes(lessonId){
   return 1 + grammarPointsCount + 1 + 3 + 3 + 3 + grammarSectionKeys(lessonId).length + 1;
 }
 function loadProgress(){
+  // Bản dự phòng cục bộ (dùng tạm khi mất mạng); nguồn chính thức là Firestore theo tài khoản, nạp qua startApp().
   try{ return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; }catch(e){ return {}; }
 }
 function saveProgress(){
   try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(PROGRESS)); }catch(e){}
+  if(window.saveProgressToCloud) window.saveProgressToCloud(PROGRESS);
 }
-let PROGRESS = loadProgress();
+let PROGRESS = {};
+function startApp(progressData){
+  PROGRESS = progressData || {};
+  render();
+}
+window.startApp = startApp;
 function markDone(lessonId, cat, mode){
   if(!lessonId || !cat || !mode) return;
   PROGRESS[lessonId] = PROGRESS[lessonId] || {};
@@ -1309,4 +1316,4 @@ postRender.speaking = function(l){
   }
 };
 
-render();
+/* render() giờ được gọi từ startApp() (auth.js) sau khi đăng nhập và tải xong tiến độ từ Firestore */
